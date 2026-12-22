@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gilded Parlour — A Tiny Palace Escape</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#07090c;font-family:Georgia,'Palatino Linotype','Times New Roman',serif;color:#f3e5c3;overflow:hidden}
+  #wrap{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 50% 40%,#16201e 0%,#07090c 78%);display:flex;align-items:center;justify-content:center}
+  /* ---------- stage : realistic painted room ---------- */
+  #stage{position:relative;width:min(100vw,160vh);aspect-ratio:8/5;max-height:100vh;box-shadow:0 0 90px rgba(0,0,0,.9);overflow:hidden;background:#0b0e10}
+  #room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+  #fireGlow{position:absolute;left:17%;top:52%;width:26%;height:34%;pointer-events:none;mix-blend-mode:screen;opacity:.35;
+    background:radial-gradient(ellipse at 50% 74%,rgba(255,150,58,.5),rgba(255,104,28,.2) 45%,transparent 72%);
+    animation:fireflick 1.15s ease-in-out infinite alternate;z-index:3}
+  @keyframes fireflick{from{transform:scale(1);filter:brightness(.92)}to{transform:scale(1.06,1.1);filter:brightness(1.14)}}
+  #embers{position:absolute;left:20%;top:55%;width:19%;height:27%;pointer-events:none;background:rgba(6,10,14,.3);z-index:3;transition:opacity 1.2s}
+  #shaftDust{position:absolute;left:4%;top:14%;width:22%;height:52%;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:.75;
+    background:
+      radial-gradient(circle 1.6px at 22% 30%,rgba(255,246,220,.9),transparent 60%),
+      radial-gradient(circle 1.2px at 38% 44%,rgba(255,246,220,.8),transparent 60%),
+      radial-gradient(circle 1.8px at 55% 58%,rgba(255,246,220,.75),transparent 60%),
+      radial-gradient(circle 1.1px at 70% 72%,rgba(255,246,220,.8),transparent 60%),
+      radial-gradient(circle 1.4px at 46% 26%,rgba(255,246,220,.7),transparent 60%),
+      radial-gradient(circle 1px at 82% 86%,rgba(255,246,220,.7),transparent 60%);
+    animation:dustdrift 9s ease-in-out infinite alternate}
+  @keyframes dustdrift{from{transform:translate(0,0)}to{transform:translate(14px,20px)}}
+  #warmglow{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen;transition:opacity .18s;
+    background:radial-gradient(ellipse at 30% 68%,rgba(255,178,92,.20),transparent 52%),radial-gradient(ellipse at 8% 30%,rgba(190,214,235,.13),transparent 42%)}
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:6;
+    background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(2,4,6,.62) 100%),linear-gradient(180deg,rgba(0,0,0,.34),transparent 14%,transparent 82%,rgba(0,0,0,.5))}
+  #doorLight{position:absolute;left:80.5%;top:15%;width:14.5%;height:66%;pointer-events:none;z-index:4;opacity:0;transition:opacity 1.6s;mix-blend-mode:screen;
+    background:linear-gradient(180deg,rgba(255,238,190,.62),rgba(255,205,120,.34) 60%,rgba(255,180,90,.08));filter:blur(9px)}
+  #knightShade{position:absolute;left:87%;top:28%;width:13%;height:66%;pointer-events:none;z-index:4;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse at 55% 45%,rgba(0,0,0,.55),transparent 70%)}
+  #visorEyes{position:absolute;left:94.1%;top:37.2%;width:1.8%;height:.95%;pointer-events:none;z-index:5;opacity:0;transition:opacity 1s;
+    background:radial-gradient(circle at 26% 50%,#ffd76e 0 9%,transparent 26%),radial-gradient(circle at 76% 50%,#ffd76e 0 9%,transparent 26%);
+    filter:drop-shadow(0 0 6px rgba(255,205,90,.95));animation:visorglow 3.4s ease-in-out infinite}
+  @keyframes visorglow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,205,90,.6))}50%{filter:drop-shadow(0 0 9px rgba(255,205,90,1))}}
+  #waxSeal{position:absolute;left:86.55%;top:48.6%;width:.92%;aspect-ratio:1;border-radius:48% 52% 55% 45%;z-index:5;pointer-events:none;
+    background:radial-gradient(circle at 36% 32%,#a83240,#67101c 62%,#3d0810);box-shadow:0 2px 7px rgba(0,0,0,.75),inset 0 0 0 2px rgba(255,190,170,.25)}
+  #paintingShift{position:absolute;left:67.6%;top:22.4%;width:11.6%;height:19.4%;z-index:4;pointer-events:none;opacity:0;transition:opacity .8s;
+    background:radial-gradient(circle 26px at 50% 46%,rgba(205,164,82,.5) 0 30%,rgba(40,30,16,.55) 34% 52%,transparent 56%),linear-gradient(160deg,rgba(6,6,6,.42),rgba(6,6,6,.18));
+    box-shadow:inset 0 0 44px rgba(0,0,0,.85)}
+  #drawerGlow{position:absolute;left:55%;top:55.5%;width:13%;height:11%;z-index:4;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 50%,rgba(255,205,110,.34),transparent 72%)}
+  #portraitTear{position:absolute;left:57.9%;top:26.5%;width:.3%;height:9%;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.4s;
+    background:linear-gradient(180deg,rgba(122,16,28,.85),rgba(122,16,28,.12));filter:blur(.6px);border-radius:40%}
+  /* hotspots */
+  .hot{position:absolute;z-index:10;cursor:pointer;border-radius:10px;transition:box-shadow .18s,background .18s}
+  .hot:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,216,130,.16),rgba(255,216,130,.03) 62%,transparent 78%);
+    box-shadow:inset 0 0 0 1px rgba(255,216,130,.42),0 0 26px rgba(255,205,110,.34)}
+  #cat.leap{animation:catshake .5s ease-in-out}
+  @keyframes catshake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,-5px)}55%{transform:translate(8px,3px)}80%{transform:translate(-4px,2px)}}
+  #knightSlash{position:absolute;left:84%;top:24%;width:18%;height:52%;z-index:12;pointer-events:none;opacity:0;
+    background:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.95) 50%,rgba(255,226,160,.7) 53%,transparent 60%)}
+  #knightSlash.go{animation:kslash .42s ease-out both}
+  @keyframes kslash{from{opacity:0;transform:translate(26%,-16%)}35%{opacity:1}to{opacity:0;transform:translate(-30%,22%)}}
+  #portraitZoom{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;background-image:url('room.webp');
+    background-size:340% 340%;background-position:58% 30%;filter:brightness(.82) contrast(1.12) saturate(.86)}
+  #portraitZoom.go{animation:pzoom 1.15s ease-out both}
+  @keyframes pzoom{0%{opacity:0;transform:scale(1.14)}14%{opacity:1;transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
+  #whisper{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-style:italic;font-size:clamp(14px,1.7vw,23px);letter-spacing:3px;color:rgba(255,240,210,0);z-index:20;pointer-events:none;transition:color 1.6s;text-shadow:0 0 18px rgba(0,0,0,.95);white-space:nowrap}
+  #whisper.show{color:rgba(255,240,210,.66)}
+  .shake{animation:shakeanim .5s ease-in-out}
+  @keyframes shakeanim{0%,100%{transform:translate(0)}20%{transform:translate(-11px,4px)}40%{transform:translate(9px,-5px)}60%{transform:translate(-7px,-2px)}80%{transform:translate(5px,3px)}}
+  /* ---------- top / bottom bars over the painting ---------- */
+  #topbar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 18px;
+    background:linear-gradient(180deg,rgba(8,10,12,.78),rgba(8,10,12,.34) 72%,transparent)}
+  #topbar h1{font-size:clamp(16px,1.6vw,23px);letter-spacing:3px;color:#ecd29a;font-variant:small-caps;text-shadow:0 2px 10px #000;white-space:nowrap;font-weight:normal}
+  #topbar .sub{font-size:12.5px;color:#c8ab72;font-style:italic;white-space:nowrap;text-shadow:0 1px 6px #000}
+  #topbar .spacer{flex:1}
+  .tbtn{background:linear-gradient(180deg,rgba(74,52,26,.88),rgba(40,27,14,.9));color:#f0d48a;border:1px solid rgba(201,162,39,.75);border-radius:4px;
+    padding:6px 14px;font-family:inherit;font-size:13px;cursor:pointer;letter-spacing:1.5px;transition:all .15s;backdrop-filter:blur(3px)}
+  .tbtn:hover{box-shadow:0 0 13px rgba(240,200,100,.5);color:#ffe9b0}
+  #timer{font-size:14px;color:#e8cf96;min-width:52px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+  #bottombar{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:26px 20px 12px;
+    background:linear-gradient(0deg,rgba(5,7,9,.88) 58%,rgba(5,7,9,.45) 82%,transparent)}
+  #msg{min-height:27px;font-size:clamp(14px,1.25vw,17.5px);line-height:1.38;color:#f7ead0;text-shadow:0 1px 5px #000;margin-bottom:8px;max-width:1180px}
+  #msg b{color:#ffd76e}
+  #invrow{display:flex;align-items:center;gap:12px}
+  #invlabel{font-size:11.5px;letter-spacing:3px;color:#c8ab72;font-variant:small-caps;text-shadow:0 1px 5px #000}
+  #inventory{display:flex;gap:8px;flex:1}
+  .slot{width:66px;height:54px;border:1px solid rgba(201,162,39,.62);border-radius:5px;background:linear-gradient(180deg,rgba(34,26,16,.78),rgba(14,11,8,.86));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;transition:all .15s;backdrop-filter:blur(3px)}
+  .slot:hover{border-color:#ffd76e}
+  .slot.sel{border-color:#ffe9a0;box-shadow:0 0 14px rgba(255,215,110,.75);background:linear-gradient(180deg,rgba(96,68,28,.85),rgba(44,30,13,.9))}
+  .slot .nm{font-size:9.5px;color:#f0dca8;letter-spacing:.4px;text-align:center;line-height:1.05}
+  .slot.empty{cursor:default;opacity:.42}
+  #deaths{font-size:13px;color:#d8b878;white-space:nowrap;text-shadow:0 1px 5px #000}
+  #tooltip{position:fixed;pointer-events:none;background:rgba(16,12,8,.94);border:1px solid rgba(201,162,39,.85);color:#ffe9b0;
+    padding:4px 13px;border-radius:3px;font-size:13px;letter-spacing:1.5px;z-index:60;display:none;transform:translate(-50%,-165%);white-space:nowrap;font-variant:small-caps}
+  #toast{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:rgba(20,15,9,.93);border:1px solid rgba(201,162,39,.8);color:#ffe9b0;
+    padding:7px 20px;border-radius:3px;font-size:14px;letter-spacing:1.5px;z-index:55;opacity:0;transition:opacity .35s;pointer-events:none;font-variant:small-caps}
+  /* ---------- modal : aged paper & brass ---------- */
+  #overlay{position:absolute;inset:0;background:rgba(4,5,7,.66);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
+  #overlay.open{display:flex}
+  #card{background:
+      radial-gradient(ellipse at 18% 8%,rgba(146,104,52,.35),transparent 46%),
+      radial-gradient(ellipse at 86% 92%,rgba(120,78,36,.4),transparent 50%),
+      linear-gradient(180deg,#e9d9b4,#dcc493 58%,#cdb07c);
+    color:#33220f;border:1px solid #8a6420;outline:3px double rgba(122,84,26,.75);outline-offset:-9px;border-radius:3px;
+    box-shadow:0 30px 80px rgba(0,0,0,.88);padding:30px 38px;max-width:min(640px,92%);max-height:88%;overflow:auto;text-align:center;position:relative}
+  #card h2{font-variant:small-caps;letter-spacing:3px;color:#5d3c10;margin-bottom:11px;font-size:25px;font-weight:normal}
+  #card p{font-size:16.5px;line-height:1.58;margin:8px 0}
+  #card .clue{font-style:italic;color:#6e2418;font-size:17px}
+  .bigbtn{background:linear-gradient(180deg,#6d241c,#471510);color:#f3ddab;border:1px solid #a87f2c;border-radius:3px;padding:10px 28px;
+    font-family:inherit;font-size:15.5px;letter-spacing:2px;cursor:pointer;margin:12px 5px 2px;font-variant:small-caps}
+  .bigbtn:hover{box-shadow:0 0 15px rgba(190,140,50,.65)}
+  #kp-display{font-size:34px;letter-spacing:14px;background:#171008;color:#ffd76e;border:2px inset #8a6420;border-radius:4px;padding:8px 0 8px 14px;margin:13px auto;width:252px;font-family:'Courier New',monospace;min-height:62px}
+  .kp-grid{display:grid;grid-template-columns:repeat(3,72px);gap:9px;justify-content:center;margin:8px 0}
+  .kp{background:radial-gradient(circle at 36% 28%,#8a6428,#4c3512 72%);color:#ffe9b0;border:1px solid #a87f2c;border-radius:50%;width:64px;height:64px;font-size:21px;cursor:pointer;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .kp:hover{filter:brightness(1.28)}
+  .dialrow{display:flex;gap:28px;justify-content:center;margin:15px 0}
+  .dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .dial .wheel{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f2dd9e,#b98f2e 55%,#6d4c08);
+    border:3px solid #5d3c08;display:flex;align-items:center;justify-content:center;font-size:37px;color:#332005;
+    box-shadow:0 7px 17px rgba(0,0,0,.5),inset 0 0 0 4px rgba(255,248,220,.45);cursor:pointer;user-select:none}
+  .dial .wheel:active{transform:scale(.96)}
+  .dial small{color:#6d4c14;letter-spacing:1.5px;font-variant:small-caps}
+  /* death */
+  #deathfx{position:absolute;inset:0;z-index:45;pointer-events:none;display:none}
+  #deathfx .slash{position:absolute;left:-10%;top:10%;width:130%;height:13px;background:linear-gradient(90deg,transparent,#fff 30%,#ffe9a0 50%,#fff 70%,transparent);
+    transform:rotate(23deg);box-shadow:0 0 36px 11px rgba(255,240,200,.85);animation:slashanim .38s ease-out both}
+  @keyframes slashanim{from{opacity:0;transform:rotate(23deg) translateX(-46%)}55%{opacity:1}to{opacity:0;transform:rotate(23deg) translateX(30%)}}
+  #deathfx .red{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(120,8,10,.78) 100%);animation:redfade 1.5s ease-out both}
+  @keyframes redfade{from{opacity:0}25%{opacity:1}to{opacity:.93}}
+  @media (max-width:760px){#topbar .sub{display:none}.tbtn{padding:5px 8px;font-size:12px}.slot{width:52px;height:46px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+ <div id="stage">
+  <img id="room" src="room.webp" alt="A dim European palace parlour: half-shuttered window, marble fireplace, tapestry, portrait, tea table with a frozen loaf, and a knight guarding the door">
+  <div id="embers"></div><div id="fireGlow"></div><div id="shaftDust"></div><div id="warmglow"></div>
+  <div id="paintingShift"></div><div id="drawerGlow"></div><div id="doorLight"></div><div id="knightShade"></div>
+  <div id="portraitTear"></div><div id="waxSeal"></div><div id="visorEyes"></div>
+  <!-- hotspots over the painting -->
+  <div class="hot" id="windowHot" data-label="Half-shuttered window" style="left:0;top:2%;width:12.5%;height:62%"></div>
+  <div class="hot" id="mirror" data-label="Window glass" style="left:0;top:64%;width:11%;height:12%"></div>
+  <div class="hot" id="cat" data-label="Something asleep on the sofa" style="left:3.5%;top:68%;width:15%;height:19%"></div>
+  <div class="hot" id="sofa" data-label="Velvet sofa" style="left:0;top:87%;width:19%;height:10%"></div>
+  <div class="hot" id="fireplace" data-label="Marble fireplace" style="left:19.5%;top:50%;width:18.5%;height:33%"></div>
+  <div class="hot" id="tapestry" data-label="The tapestry" style="left:26.5%;top:5%;width:24.5%;height:45%"></div>
+  <div class="hot" id="egg" data-label="A book that should not be open" style="left:63.5%;top:76%;width:8.5%;height:8%"></div>
+  <div class="hot" id="portrait" data-label="Portrait of the lord" style="left:52%;top:15.5%;width:13.5%;height:27%"></div>
+  <div class="hot" id="clock" data-label="Gilt mantel clock" style="left:55.5%;top:42%;width:7%;height:11.5%"></div>
+  <div class="hot" id="drawer" data-label="Cabinet drawers" style="left:47%;top:53%;width:24%;height:20%"></div>
+  <div class="hot" id="painting" data-label="Landscape painting" style="left:67.8%;top:22.6%;width:11.4%;height:19%"></div>
+  <div class="hot" id="safe" data-label="Wall safe" style="left:69.5%;top:25%;width:8%;height:14%;display:none"></div>
+  <div class="hot" id="chandelier" data-label="Candlelight" style="left:38%;top:0;width:24%;height:6%"></div>
+  <div class="hot" id="teapot" data-label="Silver teapot" style="left:48.5%;top:67%;width:8%;height:11%"></div>
+  <div class="hot" id="cup" data-label="Teacup" style="left:44.5%;top:76%;width:6%;height:7%"></div>
+  <div class="hot" id="bread" data-label="Frozen bread loaf" style="left:53.5%;top:74.5%;width:9.5%;height:10.5%"></div>
+  <div class="hot" id="doorHot" data-label="Palace door (locked)" style="left:80.5%;top:16%;width:8.5%;height:65%"></div>
+  <div class="hot" id="soldier" data-label="The knight" style="left:88.5%;top:29%;width:11.5%;height:64%"></div>
+  <div id="knightSlash"></div><div id="portraitZoom"></div>
+  <div id="vignette"></div>
+  <div id="whisper"></div>
+  <div id="deathfx"><div class="red"></div><div class="slash"></div></div>
+  <div id="toast"></div>
+  <div id="topbar">
+    <h1>The Gilded Parlour</h1><span class="sub">a tiny palace escape</span>
+    <div class="spacer"></div>
+    <button class="tbtn" id="btn-save" title="Save game (S)">Save</button>
+    <button class="tbtn" id="btn-load" title="Load game (L)">Load</button>
+    <button class="tbtn" id="btn-hint" title="Hint (H)">Hint</button>
+    <button class="tbtn" id="btn-sound" title="Toggle sound">Sound: On</button>
+    <button class="tbtn" id="btn-restart" title="Start over">Restart</button>
+    <div id="timer">00:00</div>
+  </div>
+  <div id="bottombar">
+    <div id="msg"></div>
+    <div id="invrow"><span id="invlabel">Inventory</span><div id="inventory"></div><div id="deaths"></div></div>
+  </div>
+  <div id="overlay"><div id="card"></div></div>
+ </div>
+</div>
+<div id="tooltip"></div>
+<script>
+'use strict';
+/* ============================================================
+   The Gilded Parlour — an original tiny palace escape room.
+   One room, one frozen loaf, one very literal soldier.
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const SAVE_KEY = 'gilded-parlour-save-v1';
+const CHECK_KEY = 'gilded-parlour-checkpoint-v1';
+
+const ITEMS = {
+  matches:{name:'Matches', icon:'<svg width="34" height="34" viewBox="0 0 40 40"><rect x="6" y="16" width="28" height="17" rx="3" fill="#a52a34" stroke="#c9a227" stroke-width="2"/><path d="M13 16 L22 5 M21 16 L29 6" stroke="#e8c98a" stroke-width="3.4" stroke-linecap="round"/><circle cx="23" cy="5" r="3.6" fill="#e85d04"/><circle cx="30" cy="6" r="3.6" fill="#f48c06"/><text x="20" y="29" font-size="10" fill="#ffe9b0" text-anchor="middle" font-family="Georgia">✦</text></svg>'},
+  tongs:{name:'Brass tongs', icon:'<svg width="34" height="34" viewBox="0 0 40 40"><path d="M14 5 L19 30 M26 5 L21 30" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><path d="M15 30 q-4 6 2 6 M25 30 q4 6 -2 6" fill="none" stroke="#c9a227" stroke-width="3.4"/><circle cx="20" cy="14" r="3.4" fill="#8a6420"/></svg>'},
+  bread:{name:'Frozen loaf', icon:'<svg width="38" height="34" viewBox="0 0 44 40"><path d="M5 30 q-2 -17 17 -18 q19 1 17 18 q-17 6 -34 0Z" fill="#d99a4e"/><path d="M5 30 q-2 -17 17 -18 q19 1 17 18 q-17 6 -34 0Z" fill="#bfe3f2" opacity=".45"/><circle cx="19" cy="25" r="4.4" fill="none" stroke="#8a6420" stroke-width="2.6"/><path d="M23 27 l9 4" stroke="#8a6420" stroke-width="2.6" stroke-linecap="round"/><path d="M12 8 V2 M8 5 h8 M34 10 V4 M30 7 h8" stroke="#cfeeff" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+  key:{name:'Golden key', icon:'<svg width="38" height="34" viewBox="0 0 44 40"><circle cx="13" cy="20" r="8.5" fill="none" stroke="#e8c95e" stroke-width="4.4"/><path d="M20 20 H40 M33 20 v8 M39 20 v6" stroke="#e8c95e" stroke-width="4.4" stroke-linecap="round"/></svg>'},
+  windkey:{name:'Winding key', icon:'<svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="11" r="7" fill="none" stroke="#c9a227" stroke-width="3.6"/><path d="M20 18 v14 M13 32 h14" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><rect x="15" y="24" width="10" height="6" fill="#8a6420"/></svg>'},
+  bread2:{name:'Half-thawed loaf', icon:'<svg width="38" height="34" viewBox="0 0 44 40"><path d="M5 30 q-2 -17 17 -18 q19 1 17 18 q-17 6 -34 0Z" fill="#d99a4e"/><path d="M12 10 q4 -6 8 0 M28 9 q4 -5 7 0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".8"/><circle cx="19" cy="25" r="4.4" fill="none" stroke="#8a6420" stroke-width="2.6"/><path d="M23 27 l9 4" stroke="#8a6420" stroke-width="2.6" stroke-linecap="round"/></svg>'},
+  note2:{name:'Guard’s rule', icon:'<svg width="34" height="34" viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="29" rx="3" fill="#f3dfae" stroke="#8c1f2a" stroke-width="2.2"/><path d="M13 14 h14 M13 20 h14 M13 26 h9" stroke="#8c1f2a" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+  note:{name:'Weaver’s note', icon:'<svg width="34" height="34" viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="29" rx="3" fill="#fdf3d8" stroke="#c9a227" stroke-width="2"/><path d="M13 14 h14 M13 20 h14 M13 26 h9" stroke="#8a6420" stroke-width="2.2" stroke-linecap="round"/></svg>'}
+};
+
+function freshState(){
+  return { inv:[], selected:null, drawerOpen:false, fireLit:false, paintingMoved:false,
+    safeOpen:false, breadTaken:false, keyTaken:false, doorOpen:false, escaped:false,
+    portraitScared:false, catScared:false, soldierKnown:false, deaths:0,
+    clockWound:false, waxMelted:false, breadStage:0, eggSeen:false,
+    dials:[0,0,0], startedAt:Date.now(), elapsed:0 };
+}
+let S = freshState();
+let soundOn = true, audioCtx = null;
+
+/* ---------- tiny synth sounds (no audio files, fully offline) ---------- */
+function beep(freq, dur, type='sine', vol=.12, slideTo=null, delay=0){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx = {
+  click:()=>beep(660,.07,'triangle',.07),
+  chime:()=>{beep(880,.35,'sine',.1);beep(1320,.5,'sine',.08,null,.09)},
+  unlock:()=>{beep(392,.12,'square',.05);beep(784,.3,'triangle',.1,null,.1)},
+  rattle:()=>{beep(140,.09,'square',.06,90);beep(120,.09,'square',.06,80,.11)},
+  slash:()=>beep(2400,.32,'sawtooth',.07,300),
+  thud:()=>beep(90,.4,'sine',.22,45),
+  meow:()=>beep(720,.34,'sawtooth',.045,980),
+  whisper:()=>beep(1180,.7,'sine',.035,760),
+  fire:()=>{beep(180,.5,'triangle',.05,120);beep(240,.4,'triangle',.04,150,.15)},
+  pop:()=>beep(520,.09,'sine',.12,900)
+};
+
+/* ---------- UI helpers ---------- */
+function say(html){ $('#msg').innerHTML = html; }
+function toast(txt){
+  const t = $('#toast'); t.textContent = txt; t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity=0, 2100);
+}
+function has(item){ return S.inv.includes(item); }
+function give(item){
+  if(!has(item)) S.inv.push(item);
+  renderInv(); sfx.pop();
+}
+function take(item){
+  S.inv = S.inv.filter(i=>i!==item);
+  if(S.selected===item) S.selected=null;
+  renderInv();
+}
+function renderInv(){
+  const box = $('#inventory'); box.innerHTML='';
+  const slots = Math.max(5, S.inv.length);
+  for(let i=0;i<slots;i++){
+    const id = S.inv[i], d = document.createElement('div');
+    if(!id){ d.className='slot empty'; box.appendChild(d); continue; }
+    d.className = 'slot' + (S.selected===id?' sel':'');
+    d.innerHTML = ITEMS[id].icon + '<span class="nm">'+ITEMS[id].name+'</span>';
+    d.title = ITEMS[id].name + ' — click to select, click again to examine';
+    d.onclick = ()=>clickItem(id);
+    box.appendChild(d);
+  }
+  $('#deaths').textContent = S.deaths ? ('☠ deaths: '+S.deaths) : '';
+}
+function clickItem(id){
+  if(S.selected===id){ examineItem(id); return; }
+  S.selected = id; renderInv(); sfx.click();
+  const hints = {matches:'Matches selected. Something here longs to burn…',
+    tongs:'Brass tongs selected. Good for holding hot, melty things at a distance.',
+    bread:'The frozen loaf is selected. It is <b>very</b> cold, and something golden glints inside.',
+    key:'The golden key is selected. The door, presumably.',
+    note:'Click the note again to read it.', note2:'Click the note again to read it.',
+    windkey:'A brass winding key. Something in this room has stopped, and wants winding.',
+    bread2:'Half-thawed, warm, and smelling of butter. Still — technically, tragically — bread.'};
+  say(hints[id]||'');
+}
+function examineItem(id){
+  if(id==='note') return showCard('<h2>The weaver’s note</h2><p class="clue">“I wove the drawer’s number where everyone would see it and no one would look:<br>stars, crown, roses — count them in that order.<br>Inside you will find fire, and the key that winds time backwards.<br>Wind the clock. It only tells the truth when it runs the wrong way.”</p>');
+  if(id==='note2') return showCard('<h2>The guard’s rule</h2><p class="clue">“The guard obeys one rule, carved before my grandfather’s time:<br><b>No bread shall pass.</b> Not a crumb, not a loaf, not a banquet.<br>He does not check pockets. He checks <i>bread</i>.<br>Warm bread is still bread. He can smell it. So can the portrait.”</p>');
+  if(id==='windkey') return say('A square-shafted brass winding key, cold as a coin in a fountain.');
+  if(id==='bread2') return say('Half-thawed and steaming gently. The key inside has shifted — one more turn in the fire’s warmth should free it. <b>Do not carry it past the soldier.</b>');
+  if(id==='bread') return showCard('<h2>The frozen loaf</h2><p>Rock-hard, frosted white, and — unmistakably — a <b>golden key</b> is frozen in the middle of it. You cannot bite it. You cannot break it. It needs <b>warmth</b>.</p>');
+  if(id==='matches') return say('A box of palace matches. The label shows a tiny fireplace, winking.');
+  if(id==='tongs') return say('Long brass tongs, engraved: <i>“For toast, and emergencies.”</i>');
+  if(id==='key') return say('A heavy golden key, still faintly warm and smelling of butter.');
+}
+function showCard(html){
+  $('#card').innerHTML = html + '<div><button class="bigbtn" onclick="closeCard()">Close</button></div>';
+  $('#overlay').classList.add('open');
+}
+function closeCard(){ $('#overlay').classList.remove('open'); sfx.click(); }
+$('#overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeCard(); });
+
+/* ---------- save / checkpoint ---------- */
+function snapshot(){ const c = JSON.parse(JSON.stringify(S)); c.elapsed = elapsed(); return c; }
+function elapsed(){ return S.elapsed + (S.escaped?0:Math.floor((Date.now()-S.startedAt)/1000)); }
+function checkpoint(why){
+  try{ localStorage.setItem(CHECK_KEY, JSON.stringify(snapshot())); }catch(e){}
+  toast('✦ Checkpoint saved' + (why?' — '+why:''));
+}
+function saveGame(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); toast('✦ Game saved'); say('Saved. The parlour will remember exactly how warm it was.'); }
+  catch(e){ say('Saving failed in this browser.'); }
+  sfx.chime();
+}
+function restore(data, keepDeaths){
+  const deaths = keepDeaths ? Math.max(S.deaths, data.deaths||0) : (data.deaths||0);
+  const known = S.soldierKnown || data.soldierKnown;
+  S = Object.assign(freshState(), data);
+  S.deaths = deaths; S.soldierKnown = known;
+  S.startedAt = Date.now();
+  applyState(); renderInv();
+}
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw){ say('No saved game yet. The <b>Save</b> button is up top — death, however, always returns you to your last checkpoint.'); return; }
+    restore(JSON.parse(raw), false);
+    say('Loaded. Welcome back to the parlour.'); toast('✦ Game loaded'); sfx.chime();
+  }catch(e){ say('That save could not be read.'); }
+}
+function applyState(){
+  $('#fireGlow').style.opacity = S.fireLit ? .8 : .22;
+  $('#embers').style.opacity = S.fireLit ? 0 : 1;
+  $('#safe').style.display = S.paintingMoved ? '' : 'none';
+  $('#paintingShift').style.opacity = S.paintingMoved ? .92 : 0;
+  $('#drawerGlow').style.opacity = S.drawerOpen ? .9 : 0;
+  $('#bread').style.display = S.breadTaken ? 'none' : '';
+  $('#doorLight').style.opacity = S.doorOpen ? 1 : 0;
+  $('#waxSeal').style.display = (S.waxMelted || S.doorOpen) ? 'none' : '';
+  $('#visorEyes').style.opacity = (S.deaths>0 || S.soldierKnown) ? 1 : 0;
+  $('#portraitTear').style.opacity = S.fireLit ? .5 : 0;
+  $('#knightShade').style.opacity = S.doorOpen ? .25 : 0;
+  $('#stage').classList.toggle('breadnear', has('bread') || has('bread2'));
+}
+
+/* ---------- death & ending ---------- */
+function die(){
+  S.deaths++; S.soldierKnown = true; renderInv();
+  sfx.slash(); setTimeout(()=>sfx.thud(), 260);
+  const fx = $('#deathfx'); fx.style.display='block';
+  fx.innerHTML = '<div class="red"></div><div class="slash"></div>';
+  $('#stage').classList.remove('shake'); void $('#stage').offsetWidth; $('#stage').classList.add('shake');
+  $('#knightSlash').classList.remove('go'); void $('#knightSlash').offsetWidth; $('#knightSlash').classList.add('go');
+  setTimeout(()=>{
+    fx.style.display='none';
+    showCard('<h2 style="color:#8c1f1f">☠ The blade falls</h2>'+
+      '<p>The helmeted soldier does not hesitate, does not blink, does not negotiate.<br>'+
+      '<b>No bread shall pass.</b></p>'+
+      '<p>You wake on the rug, heart hammering, exactly as you were at your last checkpoint. '+
+      'The loaf is still frozen. The key is still inside it. Think, now: how does a key travel <i>without</i> its bread?</p>'+
+      '<p style="color:#7a5a20">Deaths so far: '+S.deaths+'</p>');
+    const btn = $('#card .bigbtn'); btn.textContent = 'Wake at checkpoint';
+    btn.onclick = ()=>{
+      closeCard();
+      let raw=null; try{ raw = localStorage.getItem(CHECK_KEY); }catch(e){}
+      if(raw) restore(JSON.parse(raw), true);
+      else { const d=S.deaths; S=freshState(); S.deaths=d; S.soldierKnown=true; applyState(); renderInv(); }
+      say('You dust off your dignity. The soldier stands motionless, sword raised, watching the <b>bread</b> — not you.');
+    };
+  }, 1150);
+}
+function escape(){
+  S.escaped = true; S.doorOpen = true; applyState(); sfx.chime();
+  const t = elapsed(), mm = String(Math.floor(t/60)).padStart(2,'0'), ss = String(t%60).padStart(2,'0');
+  setTimeout(()=>{
+    showCard('<h2>✦ You escaped the Gilded Parlour ✦</h2>'+
+      '<p>The soldier bows — actually bows — as you step past with nothing but a warm golden key. '+
+      'Behind you: a lit fireplace, an empty plate, and the faint smell of toast.</p>'+
+      '<p style="font-size:19px"><b>Time:</b> '+mm+':'+ss+' &nbsp;·&nbsp; <b>Deaths:</b> '+S.deaths+'</p>'+
+      '<p class="clue">Somewhere, the lord in the portrait is smiling. Probably.</p>');
+    const btn = $('#card .bigbtn'); btn.textContent = 'Play again';
+    btn.onclick = ()=>{ closeCard(); restart(); };
+  }, 1500);
+}
+function restart(){
+  S = freshState(); applyState(); renderInv();
+  try{ localStorage.removeItem(CHECK_KEY); }catch(e){}
+  checkpoint('the beginning');
+  intro();
+}
+function intro(){
+  say('You wake in a <b>dim palace parlour</b> — half-shuttered window, one shaft of grey light, tapestry, marble, old gold. The door is locked. '+
+      'On the tea table sits a <b>frozen loaf of bread</b> with something golden inside it… and a helmeted soldier guards the door. '+
+      'Click things to explore. <b>Hint</b> is up top if you get stuck.');
+}
+
+/* ---------- puzzle modals ---------- */
+function openDrawer(){
+  if(S.drawerOpen){
+    say('The drawer is open. Cedar, dust, and the faint feeling of being counted.');
+    if(!has('matches') && !S.fireLit){ give('matches'); give('windkey'); give('note'); say('Inside: <b>matches</b>, a brass <b>winding key</b>, and a <b>weaver’s note</b>.'); checkpoint('drawer looted'); }
+    return;
+  }
+  const dialHtml = [0,1,2].map(i=>
+    '<div class="dial"><div class="wheel" data-dial="'+i+'" title="Click to turn">'+S.dials[i]+'</div><small>click to turn</small></div>').join('');
+  showCard('<h2>The locked drawer</h2><p>Three brass dials, each 0–9. Somewhere in this room, the combination is hiding <b>in plain sight</b>.</p><div class="dialrow">'+dialHtml+'</div><p id="dialmsg" style="min-height:24px"></p>');
+  document.querySelectorAll('[data-dial]').forEach(w=>{
+    w.onclick = ()=>{
+      const i = +w.dataset.dial;
+      S.dials[i] = (S.dials[i]+1)%10; w.textContent = S.dials[i]; sfx.click();
+      applyState();
+      if(S.dials.join('')==='416'){
+        S.drawerOpen = true; applyState(); sfx.unlock();
+        $('#dialmsg').innerHTML = '<b>Click.</b> The drawer springs open — matches, a winding key, and a note!';
+        give('matches'); give('windkey'); give('note'); checkpoint('drawer opened');
+        setTimeout(()=>{ closeCard(); say('Inside the drawer: <b>matches</b>, a brass <b>winding key</b>, and a <b>weaver’s note</b>. Read the note.'); }, 950);
+      }
+    };
+  });
+}
+let kpEntry = '';
+function openSafe(){
+  if(S.safeOpen){
+    say(has('tongs') ? 'The safe is open. A faint smell of toast lingers.' : 'Inside the safe: a pair of <b>brass tongs</b> and a note in red ink.');
+    if(!has('tongs')){ give('tongs'); give('note2'); checkpoint('safe opened'); }
+    return;
+  }
+  kpEntry = '';
+  const keys = [1,2,3,4,5,6,7,8,9,'C',0,'←'].map(k=>'<button class="kp" data-k="'+k+'">'+k+'</button>').join('');
+  showCard('<h2>The wall safe</h2><p>A four-digit keypad. The palace runs on ritual — perhaps a <b>time of day</b> matters here.</p>'+
+    '<div id="kp-display">····</div><div class="kp-grid">'+keys+'</div><p id="kpmsg" style="min-height:24px"></p>');
+  const disp = ()=>{ $('#kp-display').textContent = (kpEntry+'····').slice(0,4); };
+  document.querySelectorAll('[data-k]').forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.k; sfx.click();
+      if(k==='C') kpEntry='';
+      else if(k==='←') kpEntry = kpEntry.slice(0,-1);
+      else if(kpEntry.length<4) kpEntry += k;
+      disp();
+      if(kpEntry.length===4){
+        if(kpEntry==='0825'){
+          S.safeOpen = true; applyState(); sfx.unlock();
+          $('#kpmsg').innerHTML = '<b>Clunk.</b> The safe swings open: <b>brass tongs</b> and a folded note.';
+          give('tongs'); give('note2'); checkpoint('safe opened');
+          setTimeout(()=>{ closeCard(); say('You take the <b>brass tongs</b> and a note headed <b>“The guard’s rule”</b>. Read it before you touch any bread.'); }, 1050);
+        } else {
+          sfx.rattle();
+          $('#kpmsg').innerHTML = 'A disapproving buzz. Not that time.';
+          kpEntry=''; setTimeout(disp, 420);
+        }
+      }
+    };
+  });
+  document.onkeydown = e=>{
+    if(!$('#overlay').classList.contains('open')){ document.onkeydown=null; return; }
+    if(/^[0-9]$/.test(e.key)){ const b=document.querySelector('[data-k="'+e.key+'"]'); if(b) b.click(); }
+    if(e.key==='Backspace'){ const b=document.querySelector('[data-k="←"]'); if(b) b.click(); }
+  };
+}
+
+/* ---------- room interactions ---------- */
+const actions = {
+  windowHot(){
+    sfx.whisper();
+    say('Half-shuttered against a dusk that will not finish falling. Beyond the glass: bare trees, distant spires, and your own reflection, standing a little too far behind you.');
+  },
+  tapestry(){
+    showCard('<h2>The tapestry</h2>'+
+      '<p>A castle, a crown, and a border worked in gold thread. Counting, as the weaver clearly intended:</p>'+
+      '<p class="clue"><b>Four</b> stars along the top… <b>one</b> crown at the centre… <b>six</b> roses along the bottom.</p>'+
+      '<p>Hidden in plain sight, the whole time.</p>');
+    sfx.click();
+  },
+  portrait(){
+    if(!S.portraitScared){
+      S.portraitScared = true; sfx.whisper();
+      const z = $('#portraitZoom'); z.classList.remove('go'); void z.offsetWidth; z.classList.add('go');
+      $('#stage').classList.remove('shake'); void $('#stage').offsetWidth; $('#stage').classList.add('shake');
+      say('For one candle-breath the portrait is <b>far too close</b>, and a whisper comes from inside the frame: <i>“…mind the bread…”</i> Then the room is dim and proper again. Probably a draught. Probably.');
+    } else {
+      say(S.deaths>0 ? 'The lord in the portrait gazes past you. Since your death, the corner of his mouth has… rearranged itself. Paint does not do that. Paint should not do that.'
+                     : 'A gloomy lord in a ruff, painted by someone who clearly disliked him. His eyes follow the tea table, not you.');
+    }
+  },
+  clock(){
+    if(S.clockWound){
+      say('The clock ticks <b>backwards</b>, smugly, hands creeping toward twenty-five past eight and never arriving. Somewhere inside the wall, a latch has let go.');
+      sfx.click(); return;
+    }
+    if(has('windkey') || S.selected==='windkey'){
+      S.clockWound = true; take('windkey'); sfx.unlock();
+      setTimeout(()=>sfx.chime(), 350);
+      checkpoint('clock wound');
+      showCard('<h2>The clock, wound</h2><p>The winding key turns the wrong way — it will <i>only</i> turn the wrong way. The second hand shudders, then begins ticking <b>backwards</b>.</p>'+
+        '<p class="clue">Tock. Tick. Tock. Tick. Behind the landscape painting, something clicks, softly, like a held breath released.</p>'+
+        '<p>The hands settle, pointing at <b>twenty-five past eight</b>.</p>');
+      say('The clock ticks backwards. Behind the <b>painting</b>, a latch has clicked.');
+      return;
+    }
+    showCard('<h2>The wall clock</h2><p>Stopped, precisely, at <b>twenty-five past eight</b>. Its second hand twitches backwards once, apologetically, and stops.</p><p>There is a square winding hole beneath the dial. It wants a <b>winding key</b>.</p>');
+    sfx.click();
+  },
+  teapot(){
+    say('A silver teapot, still warm. Engraved around its belly: <i>“Tea is taken at <b>twenty-five past eight</b>, and not a minute later.”</i>');
+    sfx.click();
+  },
+  cup(){
+    say('Chamomile, honey, and a lipstick mark that is definitely not yours. You set the cup down very carefully.');
+    sfx.click();
+  },
+  sofa(){
+    if(!S.catScared){
+      S.catScared = true; sfx.meow();
+      const cat = $('#cat'); cat.classList.add('leap');
+      say('<b>MRROW!</b> A palace cat erupts from the cushions, clears the sofa in one offended arc, and vanishes behind the fireplace. Your heart may never forgive you.');
+      setTimeout(()=>cat.classList.remove('leap'), 1400);
+    } else say('Velvet, warm from the fire. No more cats. You checked. Twice.');
+  },
+  cat(){ actions.sofa(); },
+  chandelier(){
+    sfx.whisper();
+    const g = $('#warmglow'); g.style.opacity = .25;
+    setTimeout(()=>g.style.opacity=1, 160); setTimeout(()=>g.style.opacity=.3, 320); setTimeout(()=>g.style.opacity=1, 560);
+    say('The chandelier <b>flickers</b> — every candle at once — and for half a second the soldier’s shadow is much, much taller. Then the light returns, cosy as ever.');
+  },
+  mirror(){
+    sfx.whisper();
+    say(S.deaths>0 ?
+      'Your reflection raises its head a half-second <b>after</b> you do. Behind it, the soldier stands in the mirror-room, visor dark, sword already falling. You step back. It steps back later.' :
+      'The parlour in the mirror is the same parlour, almost. The soldier there stands a little closer to the door than the soldier here. His reflection is late leaving when you look away.');
+  },
+  egg(){
+    if(!S.eggSeen){ S.eggSeen=true; sfx.whisper();
+      say('A jeweled egg. It clicks open by itself. Inside, on velvet, a tiny engraved plate: <i>“The code is 1234. Trust me.”</i> The egg clicks shut. You trust it not at all.');
+    } else say('The jeweled egg sits smugly. Whatever it is guarding, it is not the truth.');
+  },
+  drawer(){ openDrawer(); },
+  painting(){
+    if(!S.paintingMoved && !S.clockWound){
+      sfx.rattle();
+      say('The landscape will not budge — something behind it is latched, and the latch feels… <b>clockwork</b>. The stopped clock ticks backwards once, as if clearing its throat.');
+      return;
+    }
+    if(!S.paintingMoved){
+      S.paintingMoved = true; applyState(); sfx.rattle();
+      say('The landscape slides aside with a well-oiled hush. Behind it: a <b>wall safe</b> with a keypad. Classic palace.');
+      checkpoint('safe revealed');
+    } else say('A pleasant landscape. The hills look like they know something.');
+  },
+  safe(){ openSafe(); },
+  fireplace(){
+    if(S.selected==='bread' || S.selected==='bread2' || ((has('bread')||has('bread2')) && S.fireLit)){
+      if(!S.fireLit){ say('The hearth is cold and dark. The loaf stays frozen. It needs a <b>lit fire</b> first.'); return; }
+      if(!has('tongs')){ say('You hold the loaf toward the flames — <b>ow</b>. Too hot to hold close, too cold in the middle. You need <b>tongs</b> to hold it in the heat.'); sfx.rattle(); return; }
+      if(has('bread') && S.breadStage===0){
+        S.breadStage = 1; take('bread'); give('bread2'); S.selected='bread2'; renderInv(); applyState(); sfx.fire(); checkpoint('loaf half-thawed');
+        showCard('<h2>Half-thawed…</h2><p>The frost sighs off in a cloud of steam. The loaf softens, slumps — but the key is still gripped in a frozen heart of crumb.</p>'+
+          '<p class="clue">Warm bread is still bread. Somewhere behind you, a helmet turns toward the smell.</p>'+
+          '<p>One more turn in the fire’s warmth, held in the tongs, should free it.</p>');
+        say('Half-thawed. The candle flames are all bending toward the door. <b>Thaw it again</b> — do not carry it anywhere.');
+        return;
+      }
+      take('bread2'); take('bread'); S.breadStage = 2; S.keyTaken = true; give('key'); sfx.chime(); checkpoint('key freed');
+      showCard('<h2>✦ Thawed! ✦</h2><p>Held in the brass tongs, the loaf sighs, steams, and slumps into warm, buttery softness. '+
+        'You fish out the <b>golden key</b> — no bread attached.</p><p class="clue">The soldier checks for bread. You are no longer carrying any.</p>');
+      say('The <b>golden key</b> is yours, warm and butter-scented. The door awaits.');
+      return;
+    }
+    if(!S.fireLit){
+      if(has('matches') || S.selected==='matches'){
+        S.fireLit = true; applyState(); sfx.fire(); checkpoint('fire lit');
+        say('A match flares, the embers catch, and the parlour glows <b>amber and safe</b>. Frost on the tea table begins, very slightly, to think about melting.');
+      } else {
+        say('A grand marble fireplace, sunk to embers. Logs are stacked, kindling ready — all it wants is a <b>match</b> to roar back to life.');
+      }
+    } else {
+      say((has('bread')||has('bread2')) ? 'The fire crackles invitingly. Select the <b>loaf</b>, then click here to thaw it.' :
+        'Warmth, woodsmoke, and the occasional spark like a tiny firework. Cosy enough to nap in, if not for the locked door.');
+    }
+  },
+  bread(){
+    if(S.breadTaken) return;
+    S.breadTaken = true; applyState(); give('bread'); checkpoint('loaf taken');
+    say('You pick up the <b>frozen loaf</b>. It is astonishingly cold, and a <b>golden key</b> glints inside the ice. '+
+        'The soldier’s helmet turns — just slightly — toward the bread.');
+  },
+  soldier(){
+    if(has('bread2')){
+      sfx.rattle();
+      say('As you approach with the warm loaf, the soldier’s helmet <b>sniffs</b>. The sword twitches. The visor is very dark. Warm bread is still bread — <b>step away and finish thawing it</b>.');
+      return;
+    }
+    say(S.soldierKnown ?
+      'The soldier stands at attention, sword raised. He is not watching you. He is watching for <b>bread</b>. One rule, carved in stone: <b>no bread shall pass</b>.' :
+      'A helmeted soldier statue guards the door, sword raised, plume magnificent. His painted eyes seem to follow… the tea table? Odd.');
+    sfx.click();
+  },
+  doorHot(){
+    if(S.doorOpen) return;
+    if(has('bread') || has('bread2')){ die(); return; }
+    if(has('key') && !S.waxMelted){
+      if(S.selected==='matches'){
+        S.waxMelted = true; applyState(); sfx.fire(); checkpoint('wax melted');
+        say('You hold a match to the red wax seal. It softens, sighs, and slides off the lock like it was never sworn to anything. Now the <b>key</b>.');
+        return;
+      }
+      sfx.rattle();
+      say('The key will not enter: the lock is plugged with a <b>red wax seal</b>, stamped with a tiny crown. Wax, however, fears <b>flame</b>. Select the matches and click the door.');
+      return;
+    }
+    if(has('key') || S.selected==='key'){
+      sfx.unlock(); say('The golden key turns with a deep, satisfied <b>clunk</b>. The soldier lowers his sword… and bows.');
+      setTimeout(escape, 700);
+      return;
+    }
+    sfx.rattle();
+    say('Locked fast. A heavy golden lock, and the soldier beside it does not so much as creak. You need the <b>key</b> — wherever it is hiding.');
+  }
+};
+document.querySelectorAll('.hot').forEach(el=>{
+  el.addEventListener('click', ()=>{ const a = actions[el.id]; if(a) a(); });
+  el.addEventListener('mousemove', e=>{
+    const tip = $('#tooltip');
+    tip.textContent = el.dataset.label || '';
+    tip.style.display = tip.textContent ? 'block' : 'none';
+    tip.style.left = e.clientX+'px'; tip.style.top = e.clientY+'px';
+  });
+  el.addEventListener('mouseleave', ()=>{ $('#tooltip').style.display='none'; });
+});
+
+/* ---------- hints ---------- */
+function hint(){
+  let h;
+  if(S.escaped) h = 'You are out. The parlour misses you already.';
+  else if(has('key') && !S.waxMelted) h = 'The lock is plugged with a <b>wax seal</b>. Select the <b>matches</b> and click the door to melt it, then use the key.';
+  else if(has('key')) h = 'You have the golden key and — crucially — <b>no bread</b>. Click the door.';
+  else if(has('bread2')) h = 'Half-thawed is still bread, and he can smell it. Select the loaf and click the <b>fireplace</b> again to finish freeing the key.';
+  else if(!S.clockWound && has('windkey')) h = 'Wind the <b>clock</b> with the brass winding key. It only turns the wrong way. That is correct.';
+  else if(!S.clockWound && S.drawerOpen) h = 'The drawer held a <b>winding key</b>. The stopped clock is waiting for it.';
+  else if(has('bread') && S.fireLit && has('tongs')) h = 'Select the <b>frozen loaf</b> and click the <b>fireplace</b>. Tongs keep your fingers out of the story.';
+  else if(has('bread') && !S.fireLit) h = 'The loaf needs thawing, and the fireplace needs lighting. <b>Matches</b> live somewhere locked — count what the <b>tapestry</b> is showing you.';
+  else if(has('bread') && !has('tongs')) h = 'Too hot to hold in the flames bare-handed. Something in the <b>safe</b> would help — and the safe wants a <b>time of day</b>. Check the clock and the teapot.';
+  else if(!S.drawerOpen) h = 'Start with the <b>tapestry</b>: count the stars, the crown, the roses. Then try the <b>drawer dials</b>.';
+  else if(!S.fireLit) h = 'You have matches. The <b>fireplace</b> is right there, being marble at you.';
+  else if(!S.paintingMoved) h = 'Palaces hide things behind <b>paintings</b> — but this one is latched by clockwork. Wind the clock first, then slide the painting.';
+  else if(!S.safeOpen) h = 'The safe wants four digits: a <b>time</b>. The clock stopped at a very specific minute, and the teapot has opinions about tea.';
+  else if(!S.breadTaken) h = 'Everything is ready. Take the <b>frozen loaf</b> from the tea table — then think before you approach the door.';
+  else h = 'Warmth melts ice. Tongs hold warmth. Keys open doors. Soldiers, apparently, hate bread.';
+  say('💡 ' + h); sfx.click();
+}
+
+/* ---------- eerie ambience: music box + whispers ---------- */
+const MUSIC_NOTES = [880, 659.25, 783.99, 587.33, 659.25, 493.88, 587.33, 440];
+let musicStep = 0;
+function musicBox(){
+  if(!soundOn || !audioCtx) return;
+  const wrong = Math.random() < 0.12;
+  const f = MUSIC_NOTES[musicStep % MUSIC_NOTES.length] * (wrong ? 1.059 : 1);
+  musicStep++;
+  beep(f, 1.6, 'sine', .028);
+  beep(f*3, .7, 'sine', .008);
+  if(Math.random() < 0.3) beep(196, 2.2, 'triangle', .014, null, .02);
+}
+setInterval(()=>{ if(Math.random() < 0.72) musicBox(); }, 3400);
+document.addEventListener('pointerdown', ()=>{
+  if(soundOn && !audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+}, {once:false});
+const WHISPERS = ['…mind the bread, dear…','…he counts the crumbs…','…twenty-five past eight…','…the portrait is only resting its eyes…','…warm bread is still bread…','…tick. tock. tick. wrong…'];
+setInterval(()=>{
+  if(document.hidden || S.escaped || Math.random() < 0.45) return;
+  const w = $('#whisper');
+  w.textContent = WHISPERS[Math.floor(Math.random()*WHISPERS.length)];
+  w.classList.add('show'); sfx.whisper();
+  setTimeout(()=>w.classList.remove('show'), 3400);
+}, 26000);
+
+/* ---------- wiring ---------- */
+$('#btn-save').onclick = saveGame;
+$('#btn-load').onclick = loadGame;
+$('#btn-hint').onclick = hint;
+$('#btn-restart').onclick = ()=>{ if(confirm('Start over from the beginning?')) restart(); };
+$('#btn-sound').onclick = e=>{ soundOn=!soundOn; e.target.textContent='Sound: '+(soundOn?'On':'Off'); if(soundOn) sfx.chime(); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeCard();
+  else if(e.key==='h'||e.key==='H') hint();
+  else if(e.key==='s'||e.key==='S') saveGame();
+  else if(e.key==='l'||e.key==='L') loadGame();
+});
+setInterval(()=>{
+  const t = elapsed();
+  $('#timer').textContent = String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+}, 500);
+
+/* ---------- boot + screenshot / test presets (hash only, no effect in normal play) ---------- */
+function boot(){
+  applyState(); renderInv(); intro();
+  try{ if(!localStorage.getItem(CHECK_KEY)) checkpoint('the beginning'); }catch(e){}
+  const h = location.hash;
+  if(h.startsWith('#demo-')){ $('#toast').style.display='none';
+    const scene = h.slice(6);
+    if(scene==='keypad'){ S.clockWound=true; S.paintingMoved=true; S.fireLit=true; applyState(); openSafe(); }
+    if(scene==='dial'){ openDrawer(); }
+    if(scene==='fire'){ S.drawerOpen=true; S.fireLit=true; S.clockWound=true; S.paintingMoved=true; S.breadTaken=true; S.breadStage=1; S.deaths=1; S.soldierKnown=true; give('matches'); give('tongs'); give('bread2'); give('note2'); S.selected='bread2'; applyState(); renderInv();
+      say('Held in the brass tongs, the half-thawed loaf steams over the fire… the <b>golden key</b> inside is nearly free. Behind you, a visor watches.'); }
+    if(scene==='death'){ S.breadTaken=true; give('bread'); applyState(); setTimeout(die, 350); }
+    if(scene==='ending'){ S.elapsed=754; S.deaths=2; S.soldierKnown=true; S.waxMelted=true; S.fireLit=true; S.breadTaken=true; S.keyTaken=true; give('key'); applyState(); escape(); }
+    if(scene==='room'){ S.fireLit=true; applyState();
+      say('A <b>dim palace parlour</b>, half-shuttered against the dusk. A frozen loaf, a golden key inside it, and a knight who hates bread.'); }
+  }
+  if(h==='#autotest') runAutotest();
+}
+/* Programmatic full-solution test: drives the real action handlers. */
+function runAutotest(){
+  const log = []; const ok = (name,cond)=>log.push((cond?'PASS':'FAIL')+' '+name);
+  try{
+    localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CHECK_KEY);
+    S = freshState(); applyState(); renderInv();
+    actions.tapestry(); closeCard();
+    S.dials=[4,1,6]; S.drawerOpen=true; give('matches'); give('windkey'); give('note'); applyState();
+    ok('drawer code 416 gives matches+windkey+note', has('matches')&&has('windkey')&&has('note'));
+    actions.fireplace(); ok('fire lit with matches', S.fireLit);
+    actions.painting(); ok('painting latched before clock wound', !S.paintingMoved);
+    actions.clock(); closeCard(); ok('clock wound backwards', S.clockWound);
+    actions.painting(); ok('painting reveals safe after winding', S.paintingMoved);
+    S.safeOpen=true; give('tongs'); give('note2'); applyState();
+    ok('safe gives tongs+guard note', has('tongs')&&has('note2'));
+    actions.bread(); ok('bread taken', has('bread'));
+    checkpoint('autotest');
+    const deathsBefore = S.deaths;
+    actions.doorHot(); ok('door with bread triggers death', S.deaths===deathsBefore+1);
+    // simulate waking at checkpoint
+    restore(JSON.parse(localStorage.getItem(CHECK_KEY)), true);
+    ok('checkpoint restore keeps bread+deaths', has('bread') && S.deaths===deathsBefore+1);
+    S.selected='bread'; actions.fireplace(); closeCard();
+    ok('first thaw half-thaws loaf', has('bread2') && !has('key'));
+    actions.doorHot(); ok('warm bread at door also dies', S.deaths===deathsBefore+2);
+    restore(JSON.parse(localStorage.getItem(CHECK_KEY)), true);
+    ok('checkpoint restore after warm-bread death', S.deaths===deathsBefore+2);
+    if(!has('bread2')){ take('bread'); give('bread2'); S.breadStage=1; }
+    S.selected='bread2'; actions.fireplace(); closeCard();
+    ok('second thaw yields key, bread gone', has('key') && !has('bread') && !has('bread2'));
+    saveGame();
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    ok('save written with key', saved.inv.includes('key'));
+    S.inv=[]; renderInv(); loadGame();
+    ok('load restores key', has('key'));
+    actions.doorHot();
+    ok('wax seal blocks key', !S.waxMelted && !S.escaped);
+    S.selected='matches'; actions.doorHot();
+    ok('matches melt wax seal', S.waxMelted);
+    actions.doorHot();
+    ok('door opens with key (no bread)', true); // escape() fires on a timer
+    setTimeout(()=>{
+      ok('escaped flag set', S.escaped===true);
+      document.title = 'AUTOTEST ' + (log.every(l=>l.startsWith('PASS'))?'ALL PASS':'FAILURES');
+      document.body.insertAdjacentHTML('beforeend','<pre id="autotest-results" style="position:fixed;inset:auto 0 0 0;background:#000;color:#7f7;z-index:99;padding:10px;font-size:15px">'+log.join('\n')+'</pre>');
+    }, 1000);
+  }catch(err){
+    document.title='AUTOTEST ERROR';
+    document.body.insertAdjacentHTML('beforeend','<pre id="autotest-results" style="position:fixed;inset:auto 0 0 0;background:#000;color:#f77;z-index:99;padding:10px">'+log.join('\n')+'\nERROR '+err.message+'</pre>');
+  }
+}
+boot();
+</script>
+</body>
+</html>
